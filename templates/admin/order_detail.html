@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}工单详情{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h2>工单详情</h2>
+    <div class="card">
+        <p><strong>工单号：</strong>{{ order.id }}</p>
+        <p><strong>标题：</strong>{{ order.title }}</p>
+        <p><strong>状态：</strong><span class="status-{{ order.status }}">{{ order.status }}</span></p>
+        <p><strong>故障描述：</strong>{{ order.description }}</p>
+        <p><strong>客户：</strong>{{ order.customer.username if order.customer else '-' }}</p>
+        <p><strong>维修人员：</strong>{{ order.repairman.username if order.repairman else '未分配' }}</p>
+        <p><strong>创建时间：</strong>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        {% if order.completed_at %}
+        <p><strong>完成时间：</strong>{{ order.completed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        {% endif %}
+        {% if order.amount > 0 %}
+        <p><strong>费用：</strong>¥{{ order.amount }}</p>
+        <p><strong>支付状态：</strong>{{ order.payment_status }}</p>
+        {% endif %}
+        {% if order.rating %}
+        <p><strong>客户评价：</strong>{{ order.rating }}星 - {{ order.comment }}</p>
+        {% endif %}
+    </div>
+    
+    {% if order.status == 'pending' %}
+    <div class="card">
+        <h3>分配工单</h3>
+        <form method="POST" action="{{ url_for('admin.assign_order', order_id=order.id) }}">
+            <div class="form-group">
+                <label for="repairman_id">选择维修人员</label>
+                <select id="repairman_id" name="repairman_id" required>
+                    {% for repairman in repairmen %}
+                    <option value="{{ repairman.id }}">{{ repairman.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn">分配</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    <a href="{{ url_for('admin.orders') }}" class="btn" style="background: #6c757d;">返回</a>
+    <a href="{{ url_for('admin.delete_order', order_id=order.id) }}" class="btn btn-danger" onclick="return confirm('确定删除？')">删除工单</a>
+</div>
+{% endblock %}

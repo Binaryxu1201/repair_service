@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}工单详情{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h2>工单详情</h2>
+    <div class="card">
+        <p><strong>工单号：</strong>{{ order.id }}</p>
+        <p><strong>标题：</strong>{{ order.title }}</p>
+        <p><strong>状态：</strong><span class="status-{{ order.status }}">{{ order.status }}</span></p>
+        <p><strong>故障描述：</strong>{{ order.description }}</p>
+        <p><strong>创建时间：</strong>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        {% if order.repairman %}
+        <p><strong>维修人员：</strong>{{ order.repairman.username }}</p>
+        {% endif %}
+        {% if order.completed_at %}
+        <p><strong>完成时间：</strong>{{ order.completed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        {% endif %}
+        {% if order.amount > 0 %}
+        <p><strong>费用：</strong>¥{{ order.amount }}</p>
+        <p><strong>支付状态：</strong>{{ order.payment_status }}</p>
+        {% endif %}
+    </div>
+    
+    {% if order.status == 'completed' and order.payment_status == 'unpaid' %}
+    <div class="card">
+        <h3>支付</h3>
+        <form method="POST" action="{{ url_for('customer.pay_order', order_id=order.id) }}">
+            <button type="submit" class="btn btn-success">确认支付 ¥{{ order.amount }}</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    {% if order.status == 'completed' and not order.rating %}
+    <div class="card">
+        <h3>评价服务</h3>
+        <form method="POST" action="{{ url_for('customer.rate_order', order_id=order.id) }}">
+            <div class="form-group">
+                <label for="rating">评分（1-5）</label>
+                <select id="rating" name="rating">
+                    <option value="5">5星 - 非常满意</option>
+                    <option value="4">4星 - 满意</option>
+                    <option value="3">3星 - 一般</option>
+                    <option value="2">2星 - 不满意</option>
+                    <option value="1">1星 - 非常不满意</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="comment">评价内容</label>
+                <textarea id="comment" name="comment" rows="3"></textarea>
+            </div>
+            <button type="submit" class="btn">提交评价</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    {% if order.rating %}
+    <div class="card">
+        <h3>我的评价</h3>
+        <p><strong>评分：</strong>{{ order.rating }}星</p>
+        <p><strong>评价：</strong>{{ order.comment }}</p>
+    </div>
+    {% endif %}
+    
+    <a href="{{ url_for('customer.dashboard') }}" class="btn" style="background: #6c757d;">返回</a>
+</div>
+{% endblock %}

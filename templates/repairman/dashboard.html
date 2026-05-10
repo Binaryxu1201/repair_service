@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}维修人员中心{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h2>欢迎，{{ session.get('username') }}</h2>
+    
+    <h3>待接单工单</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>工单号</th>
+                <th>标题</th>
+                <th>描述</th>
+                <th>创建时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in pending_orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.title }}</td>
+                <td>{{ order.description[:50] }}...</td>
+                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><a href="{{ url_for('repairman.accept_order', order_id=order.id) }}">接单</a></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">暂无待接单工单</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <h3 style="margin-top: 30px;">我的工单</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>工单号</th>
+                <th>标题</th>
+                <th>状态</th>
+                <th>创建时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in my_orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.title }}</td>
+                <td class="status-{{ order.status }}">{{ order.status }}</td>
+                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                    {% if order.status == 'accepted' %}
+                    <a href="{{ url_for('repairman.start_repair', order_id=order.id) }}">开始维修</a>
+                    {% elif order.status == 'repairing' %}
+                    <form action="{{ url_for('repairman.complete_repair', order_id=order.id) }}" method="POST" style="display:inline;">
+                        <input type="number" name="amount" placeholder="维修金额" required style="width:100px;">
+                        <button type="submit" class="btn" style="padding:5px 10px;">完成维修</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">暂无工单</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

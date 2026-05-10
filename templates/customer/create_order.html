@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}提交工单{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h2>提交维修工单</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label for="title">工单标题</label>
+            <input type="text" id="title" name="title" required>
+        </div>
+        <div class="form-group">
+            <label for="description">故障描述</label>
+            <textarea id="description" name="description" rows="6" required></textarea>
+        </div>
+        <button type="submit" class="btn">提交工单</button>
+        <a href="{{ url_for('customer.dashboard') }}" class="btn" style="background: #6c757d;">取消</a>
+    </form>
+</div>
+{% endblock %}

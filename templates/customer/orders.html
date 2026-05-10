@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}我的工单{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h2>我的工单</h2>
+    <div style="margin: 15px 0;">
+        <a href="{{ url_for('customer.orders') }}">全部</a> |
+        <a href="{{ url_for('customer.orders', status='pending') }}">待接单</a> |
+        <a href="{{ url_for('customer.orders', status='accepted') }}">已接单</a> |
+        <a href="{{ url_for('customer.orders', status='repairing') }}">维修中</a> |
+        <a href="{{ url_for('customer.orders', status='completed') }}">已完成</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>工单号</th>
+                <th>标题</th>
+                <th>状态</th>
+                <th>创建时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.id }}</td>
+                <td>{{ order.title }}</td>
+                <td class="status-{{ order.status }}">{{ order.status }}</td>
+                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><a href="{{ url_for('customer.order_detail', order_id=order.id) }}">查看</a></td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">暂无工单</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}维修服务系统{% endblock %}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { background: #007bff; color: white; padding: 15px 0; }
+        .header h1 { text-align: center; }
+        .nav { background: #343a40; padding: 10px 0; }
+        .nav ul { list-style: none; display: flex; justify-content: center; }
+        .nav li { margin: 0 15px; }
+        .nav a { color: white; text-decoration: none; }
+        .nav a:hover { text-decoration: underline; }
+        .content { background: white; padding: 20px; margin-top: 20px; border-radius: 5px; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        .btn:hover { background: #0056b3; }
+        .btn-success { background: #28a745; }
+        .btn-success:hover { background: #218838; }
+        .btn-danger { background: #dc3545; }
+        .btn-danger:hover { background: #c82333; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #007bff; color: white; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .alert { padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status-pending { color: #ffc107; }
+        .status-accepted { color: #17a2b8; }
+        .status-repairing { color: #007bff; }
+        .status-completed { color: #28a745; }
+        .card { background: #f8f9fa; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    {% if session.get('user_id') %}
+    <div class="header">
+        <div class="container">
+            <h1>维修服务系统</h1>
+        </div>
+    </div>
+    <div class="nav">
+        <div class="container">
+            <ul>
+                <li><a href="{{ url_for('auth.dashboard') }}">首页</a></li>
+                {% if session.get('role') == 'customer' %}
+                <li><a href="{{ url_for('customer.create_order') }}">提交工单</a></li>
+                <li><a href="{{ url_for('customer.orders') }}">我的工单</a></li>
+                {% elif session.get('role') == 'repairman' %}
+                <li><a href="{{ url_for('repairman.dashboard') }}">工单管理</a></li>
+                <li><a href="{{ url_for('repairman.orders') }}">我的工单</a></li>
+                {% elif session.get('role') == 'admin' %}
+                <li><a href="{{ url_for('admin.dashboard') }}">仪表盘</a></li>
+                <li><a href="{{ url_for('admin.repairmen') }}">维修人员管理</a></li>
+                <li><a href="{{ url_for('admin.orders') }}">工单管理</a></li>
+                <li><a href="{{ url_for('admin.stats') }}">统计报表</a></li>
+                {% endif %}
+                <li><a href="{{ url_for('auth.logout') }}">退出</a></li>
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}统计报表{% endblock %}
+
+{% block content %}
+<div class="content">
+    <h2>统计报表</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px;">
+        <div class="card">
+            <h3>总工单数</h3>
+            <p style="font-size: 32px;">{{ total_orders }}</p>
+        </div>
+        <div class="card">
+            <h3>已完成工单</h3>
+            <p style="font-size: 32px;">{{ completed_orders }}</p>
+        </div>
+        <div class="card">
+            <h3>总收入</h3>
+            <p style="font-size: 32px;">¥{{ total_revenue }}</p>
+        </div>
+    </div>
+    
+    <h3>工单状态分布</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>状态</th>
+                <th>数量</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for status, count in orders_by_status %}
+            <tr>
+                <td>{{ status }}</td>
+                <td>{{ count }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">暂无数据</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
